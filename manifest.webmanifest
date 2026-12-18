@@ -1,0 +1,10 @@
+{
+  "name": "FORGE Workout Tracker",
+  "short_name": "FORGE",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": []
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="description" content="FORGE strength training tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FORGE — Train with intent</title>
+<style>
+:root{--bg:#0b0d10;--panel:#13171d;--panel2:#191f27;--line:#29323d;--muted:#96a0ad;--text:#f3f5f7;--lime:#c5f36b;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{touch-action:manipulation;cursor:pointer}
+.shell{max-width:1050px;margin:auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 22px}.brand{font-weight:950;letter-spacing:.17em}.brand span{color:var(--lime)}.muted,.eyebrow{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.nav{display:flex;gap:5px;overflow-x:auto;margin-bottom:20px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#101419}.nav button{flex:1;min-width:75px;border:0;border-radius:10px;padding:11px 8px;background:transparent;color:var(--muted);font-weight:750}.nav button.active{background:var(--panel2);color:var(--lime)}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;letter-spacing:-.04em;margin:8px 0 10px}h2{font-size:19px;margin:0 0 12px}.lime{color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.metric{font-size:29px;font-weight:900;letter-spacing:-.04em;margin:4px 0}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 13px;font-weight:750}.btn.primary{background:var(--lime);border-color:var(--lime);color:#101509}.btn.danger{color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.stack{display:grid;gap:10px}.input,select{width:100%;background:#0d1116;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+.exercise{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px}.sethead,.setrow{display:grid;grid-template-columns:30px 1fr 1fr 1fr 44px;gap:6px;align-items:center}.sethead{font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:12px}.setrow{margin-top:7px}.setrow input{width:100%;min-width:0;background:#0d1116;color:white;border:1px solid var(--line);border-radius:8px;padding:9px}.setrow button{padding:8px 4px}.setrow button.done{color:var(--lime);border-color:#718f3d}
+.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 8px}.empty{text-align:center;padding:25px 8px;color:var(--muted)}
+.fieldgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}.field input{width:100%;padding:9px;background:#0d1116;border:1px solid var(--line);border-radius:8px;color:white}
+.modal{position:fixed;inset:0;background:#000c;z-index:10;display:grid;place-items:center;padding:14px}.modal.hidden,.page.hidden{display:none}.modalbox{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-height:90dvh;overflow:auto}.modalbox label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px}
+.chartwrap{width:100%;overflow:hidden}.trend-svg{width:100%;height:auto;display:block;min-height:210px}.chart-legend{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:4px}.bar{height:7px;background:#29323d;border-radius:8px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--lime)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(max-width:650px){.s4,.s6,.s8{grid-column:span 12}.shell{padding:13px 11px 35px}.card{padding:13px}.nav button{min-width:68px;padding:10px 6px}.fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sethead,.setrow{grid-template-columns:25px 1fr 1fr 1fr 40px;gap:5px}.setrow input{padding:9px 5px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><div class="brand">FORGE<span>.</span></div><div class="eyebrow">Train with intent</div></div><div class="muted" id="today"></div></header>
+<nav class="nav" id="nav">
+<button class="active" data-tab="home">Overview</button><button data-tab="train">Train</button><button data-tab="history">History</button><button data-tab="progress">Progress</button><button data-tab="nutrition">Food</button>
+</nav>
+<section id="home" class="page">
+<div class="eyebrow">Your training, distilled</div><h1>Build strength.<br><span class="lime">Track the work.</span></h1><p class="muted">A simple logbook for consistent progress.</p>
+<div class="grid">
+<div class="card s4"><div class="eyebrow">Workouts logged</div><div class="metric" id="m-workouts">0</div></div>
+<div class="card s4"><div class="eyebrow">Volume lifted</div><div class="metric" id="m-volume">0 kg</div></div>
+<div class="card s4"><div class="eyebrow">Exercises tracked</div><div class="metric" id="m-exercises">0</div></div>
+<div class="card s8"><h2>Recent sessions</h2><div id="recent"></div></div>
+<div class="card s4"><h2>Quick start</h2><p class="muted">Start a session and log your working sets.</p><button class="btn primary" style="width:100%" data-action="start">＋ Start workout</button></div>
+<div class="card s12"><div class="row"><div><h2>Data safety</h2><div class="note">Your records are stored on this device. Export a backup regularly.</div></div><button class="btn" data-action="export">Export backup</button></div></div>
+</div></section>
+
+<section id="train" class="page hidden">
+<div class="row"><div><div class="eyebrow">Session mode</div><h1 id="train-title">New workout</h1></div><button class="btn" data-action="home">Close</button></div>
+<div class="card"><div class="row"><h2>Session details</h2><span class="tag" id="session-count">0 exercises</span></div>
+<input class="input" id="workout-name" value="Workout" placeholder="Workout name">
+<div id="exercise-list" class="stack" style="margin-top:12px"></div>
+<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" data-action="add-exercise">＋ Add exercise</button><button class="btn primary" data-action="finish">Finish workout</button></div>
+</div></section>
+
+<section id="history" class="page hidden"><div class="eyebrow">The logbook</div><h1>History</h1><div class="card" id="history-list"></div></section>
+
+<section id="progress" class="page hidden">
+<div class="eyebrow">Exercise-by-exercise trends</div><h1>Progress</h1><p class="muted">Choose an exercise to see how its performance changes across completed sessions.</p>
+<div class="card">
+<label class="note" for="progress-exercise">Exercise</label><select id="progress-exercise" class="input"></select>
+<div class="row" style="margin-top:12px;gap:8px"><label class="note" for="progress-metric">Metric</label><select id="progress-metric" class="input" style="max-width:220px"><option value="estimated">Estimated 1RM (kg)</option><option value="top">Top weight (kg)</option><option value="volume">Session volume (kg)</option><option value="reps">Best reps</option></select></div>
+<div id="trend-summary" style="margin-top:16px"></div>
+<div class="chartwrap" id="trend-chart"></div>
+<div id="trend-points" class="note"></div>
+</div>
+<div class="note" style="margin-top:12px">Estimated 1RM uses the Epley formula: weight × (1 + reps ÷ 30). For a meaningful trend, compare the same exercise with consistent technique and equipment.</div>
+</section>
+
+<section id="nutrition" class="page hidden"><div class="eyebrow">Daily intake</div><h1>Food log</h1><div class="grid">
+<div class="card s4"><div class="eyebrow">Calories</div><div class="metric" id="n-cal">0 kcal</div></div><div class="card s4"><div class="eyebrow">Protein</div><div class="metric" id="n-pro">0 g</div></div><div class="card s4"><div class="eyebrow">Carbs / Fat</div><div class="metric" id="n-cf">0 / 0 g</div></div>
+<div class="card s12"><div class="row"><h2>Today's entries</h2><button class="btn primary" data-action="add-food">＋ Add food</button></div><div id="food-list"></div></div></div></section>
+<footer>FORGE · Local-first training log</footer>
+</main>
+<div id="modal" class="modal hidden"><div class="modalbox" id="modal-content"></div></div>
+<input id="import-file" type="file" accept="application/json" hidden>
+<script>
+'use strict';
+const KEY='forge_mvp_v1';
+const blank=()=>({workouts:[],foods:[],targets:{cal:2200,pro:120}});
+function loadDB(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.workouts)?{...blank(),...x}:blank()}catch(e){return blank()}}
+let db=loadDB(),active=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=d=>new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'2-digit'});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('Could not save data. Your browser storage may be full or disabled. Export a backup if possible.');return false}}
+function allSets(){return db.workouts.flatMap(w=>(w.exercises||[]).flatMap(e=>(e.sets||[]).filter(s=>s.done).map(s=>({...s,exercise:e.name,muscle:e.muscle||'Other',date:w.date,workoutId:w.id}))))}
+function totalVolume(){return allSets().reduce((a,s)=>a+(+s.weight||0)*(+s.reps||0),0)}
+function go(tab){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderAll();if(tab==='progress')renderTrend()}
+function startWorkout(){active={id:Date.now(),date:new Date().toISOString(),name:'Workout',exercises:[]};$('workout-name').value='Workout';$('train-title').textContent='New workout';renderActive();go('train')}
+function renderActive(){if(!active)return;$('session-count').textContent=active.exercises.length+' exercises';$('exercise-list').innerHTML=active.exercises.map((e,i)=>`<div class="exercise"><div class="row"><div><b>${esc(e.name)}</b><div class="note">${esc(e.muscle)}</div></div><button class="btn danger" data-action="remove-exercise" data-i="${i}">Remove</button></div><div class="sethead"><span>Set</span><span>kg</span><span>Reps</span><span>RIR</span><span>Done</span></div>${e.sets.map((s,j)=>`<div class="setrow"><span class="muted">${j+1}</span><input type="number" min="0" step=".5" inputmode="decimal" aria-label="Weight in kg" data-set-field="weight" data-e="${i}" data-s="${j}" value="${s.weight}"><input type="number" min="0" inputmode="numeric" aria-label="Reps" data-set-field="reps" data-e="${i}" data-s="${j}" value="${s.reps}"><input type="number" min="0" max="10" inputmode="numeric" aria-label="Reps in reserve" data-set-field="rir" data-e="${i}" data-s="${j}" value="${s.rir}"><button class="btn ${s.done?'done':''}" data-action="toggle-set" data-e="${i}" data-s="${j}">${s.done?'✓':'○'}</button></div>`).join('')}<button class="btn" style="margin-top:10px" data-action="add-set" data-i="${i}">＋ Add set</button></div>`).join('')||'<div class="empty">Tap “Add exercise” to start logging.</div>'}
+function openModal(html){$('modal-content').innerHTML=html;$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+function addExerciseModal(){openModal(`<h2>Add exercise</h2><label>Exercise name</label><input id="ex-name" class="input" placeholder="e.g. Bench press" autocomplete="off"><label>Muscle group</label><select id="ex-muscle" class="input"><option>Chest</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Quads</option><option>Hamstrings</option><option>Glutes</option><option>Calves</option><option>Core</option><option>Other</option></select><div class="row" style="margin-top:14px"><button class="btn" data-action="modal-close">Cancel</button><button class="btn primary" data-action="confirm-exercise">Add exercise</button></div>`);setTimeout(()=>$('ex-name')?.focus(),80)}
+function confirmExercise(){const name=$('ex-name').value.trim();if(!name){$('ex-name').focus();return}active.exercises.push({name,muscle:$('ex-muscle').value,sets:[{weight:0,reps:0,rir:2,done:false},{weight:0,reps:0,rir:2,done:false}]});closeModal();renderActive()}
+function finishWorkout(){if(!active||!active.exercises.length){alert('Add at least one exercise first.');return}active.name=$('workout-name').value.trim()||'Workout';active.exercises=active.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.done)})).filter(e=>e.sets.length);if(!active.exercises.length){alert('Mark at least one set as done before finishing.');return}active.volume=active.exercises.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+s.weight*s.reps,0),0);db.workouts.push(active);save();active=null;go('history')}
+function metricForExercise(exName,metric){const sessions=[];db.workouts.forEach(w=>{const ex=(w.exercises||[]).find(e=>e.name.toLowerCase()===exName.toLowerCase());if(!ex)return;const sets=(ex.sets||[]).filter(s=>s.done);if(!sets.length)return;const best=Math.max(...sets.map(s=>(+s.weight||0)*(1+(+s.reps||0)/30)));const top=Math.max(...sets.map(s=>+s.weight||0));const vol=sets.reduce((a,s)=>a+(+s.weight||0)*(+s.reps||0),0);const reps=Math.max(...sets.map(s=>+s.reps||0));sessions.push({date:w.date,label:fmtDate(w.date),value:metric==='estimated'?best:metric==='top'?top:metric==='volume'?vol:reps})});return sessions}
+function renderTrend(){const names=[...new Set(db.workouts.flatMap(w=>(w.exercises||[]).map(e=>e.name)))].sort((a,b)=>a.localeCompare(b));const sel=$('progress-exercise');const old=sel.value;sel.innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(names.includes(old))sel.value=old;if(!names.length){$('trend-summary').innerHTML='<div class="empty">Finish a workout with completed sets to see exercise trends.</div>';$('trend-chart').innerHTML='';$('trend-points').textContent='';return}
+const data=metricForExercise(sel.value,$('progress-metric').value);if(!data.length){$('trend-summary').innerHTML='<div class="empty">No completed sessions for this exercise yet.</div>';$('trend-chart').innerHTML='';return}
+const first=data[0].value,last=data[data.length-1].value,change=first?((last-first)/first*100):0;const unit=$('progress-metric').value==='reps'?' reps':' kg';$('trend-summary').innerHTML=`<div class="row"><div><div class="eyebrow">Latest recorded</div><div class="metric">${last.toFixed(1)}<small>${unit}</small></div></div><div style="text-align:right"><div class="eyebrow">Change since first</div><div class="metric ${change>=0?'lime':''}">${data.length>1?(change>=0?'+':'')+change.toFixed(1)+'%':'—'}</div></div></div><div class="note">${data.length} recorded session${data.length===1?'':'s'} · ${data[0].label} to ${data[data.length-1].label}</div>`;
+const W=640,H=235,L=42,R=15,T=18,B=35,vals=data.map(x=>x.value),min=Math.min(...vals),max=Math.max(...vals),range=(max-min)||Math.max(1,max*.12),lo=Math.max(0,min-range*.12),hi=max+range*.12;
+const x=i=>L+(data.length===1?(W-L-R)/2:i*(W-L-R)/(data.length-1)),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+const points=data.map((d,i)=>`${x(i)},${y(d.value)}`).join(' ');
+const grid=[0,.5,1].map(t=>{const v=lo+(hi-lo)*t,yy=y(v);return `<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#29323d" stroke-width="1"/><text x="${L-8}" y="${yy+4}" fill="#96a0ad" font-size="11" text-anchor="end">${v.toFixed(0)}</text>`}).join('');
+const dots=data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.value)}" r="4.5" fill="#c5f36b"><title>${d.label}: ${d.value.toFixed(1)}${unit}</title></circle>`).join('');
+const labels=data.map((d,i)=>i===0||i===data.length-1||data.length<=5?`<text x="${x(i)}" y="${H-8}" fill="#96a0ad" font-size="10" text-anchor="middle">${d.label}</text>`:'').join('');
+$('trend-chart').innerHTML=`<svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress line chart">${grid}<polyline points="${points}" fill="none" stroke="#c5f36b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>`;
+$('trend-points').textContent=data.map(d=>`${d.label}: ${d.value.toFixed(1)}${unit}`).join('   •   ')}
+function renderAll(){const sets=allSets(),exNames=[...new Set(sets.map(s=>s.exercise))];$('m-workouts').textContent=db.workouts.length;$('m-volume').textContent=Math.round(totalVolume()).toLocaleString()+' kg';$('m-exercises').textContent=exNames.length;
+const recent=[...db.workouts].reverse().slice(0,4);$('recent').innerHTML=recent.length?recent.map(w=>`<div class="listitem row"><div><b>${esc(w.name)}</b><div class="note">${fmtDate(w.date)} · ${(w.exercises||[]).length} exercises</div></div><span class="tag">${Math.round(w.volume||0).toLocaleString()} kg</span></div>`).join(''):'<div class="empty">No sessions logged yet.</div>';
+$('history-list').innerHTML=db.workouts.length?[...db.workouts].reverse().map(w=>`<div class="listitem"><div class="row"><b>${esc(w.name)}</b><span class="tag">${fmtDate(w.date)}</span></div><div class="note">${(w.exercises||[]).map(e=>esc(e.name)).join(' · ')}</div><div class="lime" style="margin-top:5px">${Math.round(w.volume||0).toLocaleString()} kg volume</div></div>`).join(''):'<div class="empty">Completed workouts will appear here.</div>';
+const foods=db.foods.filter(f=>new Date(f.date).toDateString()===new Date().toDateString()),sum=k=>foods.reduce((a,f)=>a+(+f[k]||0),0);$('n-cal').textContent=sum('cal')+' kcal';$('n-pro').textContent=sum('pro')+' g';$('n-cf').textContent=sum('carb')+' / '+sum('fat')+' g';$('food-list').innerHTML=foods.length?[...foods].reverse().map(f=>`<div class="listitem row"><div><b>${esc(f.name)}</b><div class="note">${f.cal} kcal · P ${f.pro}g · C ${f.carb}g · F ${f.fat}g</div></div><button class="btn danger" data-action="delete-food" data-id="${f.id}">Delete</button></div>`).join(''):'<div class="empty">No food entries today.</div>'}
+function addFoodModal(){openModal(`<h2>Log food</h2><label>Food</label><input id="f-name" class="input" placeholder="e.g. 2 eggs"><div class="fieldgrid" style="margin-top:10px">${[['cal','Calories'],['pro','Protein (g)'],['carb','Carbs (g)'],['fat','Fat (g)']].map(([id,l])=>`<div class="field"><label>${l}</label><input id="f-${id}" type="number" min="0" value="0"></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" data-action="modal-close">Cancel</button><button class="btn primary" data-action="save-food">Save entry</button></div>`)}
+function saveFood(){const name=$('f-name').value.trim();if(!name)return;db.foods.push({id:Date.now(),date:new Date().toISOString(),name,cal:+$('f-cal').value||0,pro:+$('f-pro').value||0,carb:+$('f-carb').value||0,fat:+$('f-fat').value||0});save();closeModal();renderAll()}
+function exportBackup(){const blob=new Blob([JSON.stringify({app:'FORGE',version:3,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forge-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function importBackup(file){const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result),incoming=obj.data||obj;if(!Array.isArray(incoming.workouts)||!Array.isArray(incoming.foods))throw Error();if(confirm('Replace the current FORGE data with this backup?')){db={...blank(),...incoming};save();renderAll();alert('Backup restored.')}}catch(e){alert('That file does not look like a valid FORGE backup.')}};r.readAsText(file)}
+// One delegated click handler: avoids fragile inline handlers and is more reliable on mobile browsers.
+document.addEventListener('click',e=>{const tabBtn=e.target.closest('[data-tab]');if(tabBtn){go(tabBtn.dataset.tab);return}const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+if(a==='start')startWorkout();else if(a==='home')go('home');else if(a==='add-exercise')addExerciseModal();else if(a==='finish')finishWorkout();else if(a==='modal-close')closeModal();else if(a==='confirm-exercise')confirmExercise();else if(a==='remove-exercise'){active.exercises.splice(+b.dataset.i,1);renderActive()}else if(a==='add-set'){active.exercises[+b.dataset.i].sets.push({weight:0,reps:0,rir:2,done:false});renderActive()}else if(a==='toggle-set'){const s=active.exercises[+b.dataset.e].sets[+b.dataset.s];s.done=!s.done;renderActive()}else if(a==='add-food')addFoodModal();else if(a==='save-food')saveFood();else if(a==='delete-food'){db.foods=db.foods.filter(f=>String(f.id)!==b.dataset.id);save();renderAll()}else if(a==='export')exportBackup()});
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-set-field]')&&active){const {e:ei,s:si,setField}=t.dataset;active.exercises[+ei].sets[+si][t.dataset.setField]=Number(t.value)||0}if(t.id==='progress-exercise'||t.id==='progress-metric')renderTrend();if(t.id==='import-file'&&t.files[0])importBackup(t.files[0])});
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+$('progress-exercise').addEventListener('change',renderTrend);$('progress-metric').addEventListener('change',renderTrend);
+renderAll();renderTrend();
+</script>
+</body></html>
